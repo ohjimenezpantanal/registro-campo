@@ -452,7 +452,7 @@
     </div>
     <div class="campo">
       <label>Finca <span class="req">*</span></label>
-      <select id="o-finca">
+      <select id="o-finca" onchange="setCentroOtros()">
         <option value="">Seleccionar</option>
         <option>Andino</option><option>Castañeda</option><option>Chipo</option>
         <option>Los Corrales</option><option>Marujita</option>
@@ -463,7 +463,7 @@
 
   <div class="campo">
     <label>Categoría <span class="req">*</span></label>
-    <select id="o-cat">
+    <select id="o-cat" onchange="setCentroOtros()">
       <option value="">Seleccionar categoría</option>
       <optgroup label="Operación de finca">
         <option>Caminos y guardarrayas</option>
@@ -503,6 +503,22 @@
       <optgroup label="Sin clasificar">
         <option>Otros Gastos</option>
       </optgroup>
+    </select>
+  </div>
+
+  <div class="campo">
+    <label>Centro de costo <span class="req">*</span></label>
+    <select id="o-centro" onchange="this.dataset.auto=''">
+      <option value="">¿Para qué labor es el gasto?</option>
+      <option>Cosecha</option>
+      <option>Polinización</option>
+      <option>Fertilización</option>
+      <option>Mantenimiento de Plantación</option>
+      <option>Control de Plagas / Fumigación</option>
+      <option>Mantenimiento General</option>
+      <option>Instalaciones y vivienda</option>
+      <option>Ganado</option>
+      <option>Administración</option>
     </select>
   </div>
 
@@ -752,6 +768,26 @@ const catMap = {
   'Combustible':'Mantenimiento General','Lubricantes':'Mantenimiento General',
   'Otros Insumos':'Otro'
 };
+const ccOtros = {
+  'Caminos y guardarrayas':'Mantenimiento General','Cercas y alambradas':'Mantenimiento General',
+  'Animales de carga (cosecha)':'Cosecha','Sal y melaza (ganado)':'Ganado',
+  'Combustible Vehículo':'Administración','Mantenimiento vehicular':'Administración',
+  'Matrícula y revisión vehicular':'Administración','Alimentación de Administración':'Administración',
+  'Hospedaje':'Administración','Honorarios técnico de campo':'Administración',
+  'Sueldos y servicios administrativos':'Administración','Seguridad y relaciones comunitarias':'Administración',
+  'Impuestos / Tasas':'Administración','Seguros':'Administración',
+  'Inversión infraestructura ganadera':'Ganado'
+};
+// Propone el centro de costo según la categoría (o la finca); no pisa una elección manual
+function setCentroOtros() {
+  const sel = document.getElementById('o-centro');
+  const ca  = document.getElementById('o-cat').value;
+  const fi  = document.getElementById('o-finca').value;
+  const sug = ccOtros[ca] || (fi==='Administrativo' ? 'Administración' : fi==='Ganado' ? 'Ganado' : '');
+  const libre = (sel.value === '' || sel.dataset.auto === '1');  // vacío o puesto por sugerencia
+  if (!libre) return;                                            // respeta lo que eligió el usuario
+  sel.value = sug; sel.dataset.auto = sug ? '1' : '';
+}
 function setCatCosto() {
   const tipo = document.getElementById('i-tipo').value;
   const cat = catMap[tipo] || 'Otro';
@@ -840,9 +876,10 @@ async function guardar(tipo) {
       const ca=document.getElementById('o-cat').value;
       const q=toNum(document.getElementById('o-cantidad').value)||1;
       const p=toNum(document.getElementById('o-precio').value);
-      if (!f||!fi||!ca||!p) { showMsg(msgId,'Complete todos los campos obligatorios (*)',false); return; }
-      data.fila = [weekNum(f), f, fi, ca, document.getElementById('o-desc').value||'', q, p, q*p, document.getElementById('o-benef').value||''];
-      histTexto = `${ca} — ${document.getElementById('o-desc').value||fi}`; histSub = `${fi} · $${(q*p).toFixed(2)}`;
+      const cc=document.getElementById('o-centro').value;
+      if (!f||!fi||!ca||!p||!cc) { showMsg(msgId,'Complete todos los campos obligatorios (*)',false); return; }
+      data.fila = [weekNum(f), f, fi, ca, document.getElementById('o-desc').value||'', q, p, q*p, document.getElementById('o-benef').value||'', '', cc];
+      histTexto = `${ca} — ${document.getElementById('o-desc').value||fi}`; histSub = `${fi} · ${cc} · $${(q*p).toFixed(2)}`;
     }
     else if (tipo === 'inventario') {
       const n=document.getElementById('v-nombre').value;
@@ -911,6 +948,8 @@ function limpiar(tipo) {
     document.getElementById('o-cantidad').value='1';
     document.getElementById('o-precio').value='';
     document.getElementById('o-benef').value='';
+    document.getElementById('o-centro').value='';
+    document.getElementById('o-centro').dataset.auto='';
     document.getElementById('o-total').textContent='$0.00';
   } else if (tipo==='inventario') {
     document.getElementById('v-nombre').value='';
