@@ -389,7 +389,7 @@
       <option>Fertilizante</option><option>Enmienda de suelo</option><option>Abono Orgánico</option>
       <option>Herbicida</option><option>Coadyuvante</option><option>Insecticida</option><option>Fungicida</option><option>Feromonas y trampas</option>
       <option>Insumos para sanidad animal</option>
-      <option>Herramientas</option><option>Herramientas de cosecha</option>
+      <option>Herramientas</option><option>Herramientas de cosecha</option><option>Repuestos de equipos</option>
       <option>Combustible</option><option>Lubricantes</option><option>Otros Insumos</option>
     </select>
   </div>
@@ -409,7 +409,7 @@
       <option>Administración</option>
       <option>Otro</option>
     </select>
-    <small style="display:block;margin-top:4px;color:var(--texto2);font-size:12px;">Se llena según el tipo y se puede cambiar. Herbicida para caminos, guardarrayas o linderos: Mantenimiento General.</small>
+    <small style="display:block;margin-top:4px;color:var(--texto2);font-size:12px;">Se llena según el tipo y se puede cambiar. Herbicida para caminos, guardarrayas o linderos: Mantenimiento General. Repuestos de equipos: la labor del equipo (bomba de polinizar → Polinización).</small>
   </div>
 
   <div class="campo">
@@ -773,6 +773,7 @@ const catMap = {
   'Fertilizante':'Fertilización','Enmienda de suelo':'Fertilización','Abono Orgánico':'Fertilización',
   'Herbicida':'Mantenimiento de Plantación',
   'Coadyuvante':'Mantenimiento de Plantación',
+  'Repuestos de equipos':'',   // sin sugerencia: se elige la labor del equipo
   'Insecticida':'Control de Plagas / Fumigación',
   'Fungicida':'Control de Plagas / Fumigación',
   'Feromonas y trampas':'Control de Plagas / Fumigación',
@@ -806,7 +807,7 @@ function setCentroOtros() {
 function setCatCosto() {
   const sel  = document.getElementById('i-catcosto');
   const tipo = document.getElementById('i-tipo').value;
-  const sug  = tipo ? (catMap[tipo] || 'Otro') : '';
+  const sug  = tipo ? ((tipo in catMap) ? catMap[tipo] : 'Otro') : '';
   const libre = (sel.value === '' || sel.dataset.auto === '1');  // vacío o puesto por sugerencia
   if (!libre) return;                                            // respeta lo que eligió el usuario
   sel.value = sug; sel.dataset.auto = sug ? '1' : '';
