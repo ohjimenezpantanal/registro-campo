@@ -394,10 +394,22 @@
     </select>
   </div>
 
-  <div class="cat-badge">
-    <span>Categoría de costo: </span>
-    <strong id="i-cat-display">—</strong>
-    <input type="hidden" id="i-catcosto">
+  <div class="campo">
+    <label>Categoría de costo <span class="req">*</span></label>
+    <select id="i-catcosto" onchange="this.dataset.auto=''">
+      <option value="">¿Para qué labor es el insumo?</option>
+      <option>Mantenimiento de Plantación</option>
+      <option>Mantenimiento General</option>
+      <option>Fertilización</option>
+      <option>Polinización</option>
+      <option>Control de Plagas / Fumigación</option>
+      <option>Cosecha</option>
+      <option>Instalaciones y vivienda</option>
+      <option>Ganado</option>
+      <option>Administración</option>
+      <option>Otro</option>
+    </select>
+    <small style="display:block;margin-top:4px;color:var(--texto2);font-size:12px;">Se llena según el tipo y se puede cambiar. Herbicida para caminos, guardarrayas o linderos: Mantenimiento General.</small>
   </div>
 
   <div class="campo">
@@ -790,11 +802,14 @@ function setCentroOtros() {
   if (!libre) return;                                            // respeta lo que eligió el usuario
   sel.value = sug; sel.dataset.auto = sug ? '1' : '';
 }
+// Propone la categoría de costo según el tipo de insumo; no pisa una elección manual
 function setCatCosto() {
+  const sel  = document.getElementById('i-catcosto');
   const tipo = document.getElementById('i-tipo').value;
-  const cat = catMap[tipo] || 'Otro';
-  document.getElementById('i-catcosto').value = cat;
-  document.getElementById('i-cat-display').textContent = cat;
+  const sug  = tipo ? (catMap[tipo] || 'Otro') : '';
+  const libre = (sel.value === '' || sel.dataset.auto === '1');  // vacío o puesto por sugerencia
+  if (!libre) return;                                            // respeta lo que eligió el usuario
+  sel.value = sug; sel.dataset.auto = sug ? '1' : '';
 }
 
 // ── Cálculo total ──────────────────────────────────────────
@@ -866,8 +881,8 @@ async function guardar(tipo) {
       const ti=document.getElementById('i-tipo').value;
       const q=toNum(document.getElementById('i-cantidad').value);
       const p=toNum(document.getElementById('i-precio').value);
-      if (!f||!fi||!ti||!q||!p) { showMsg(msgId,'Complete todos los campos obligatorios (*)',false); return; }
-      const cat=document.getElementById('i-catcosto').value||'Otro';
+      const cat=document.getElementById('i-catcosto').value;
+      if (!f||!fi||!ti||!q||!p||!cat) { showMsg(msgId,'Complete todos los campos obligatorios (*)',false); return; }
       const uni=document.getElementById('i-unidad').value;
       data.fila = [weekNum(f), f, fi, ti, document.getElementById('i-desc').value||'', q, uni, p, q*p, cat, document.getElementById('i-proveedor').value||''];
       histTexto = `${ti} — ${document.getElementById('i-desc').value||fi}`; histSub = `${q} ${uni} · $${(q*p).toFixed(2)} · ${cat}`;
@@ -942,8 +957,8 @@ function limpiar(tipo) {
     document.getElementById('i-precio').value='';
     document.getElementById('i-proveedor').value='';
     document.getElementById('i-total').textContent='$0.00';
-    document.getElementById('i-cat-display').textContent='—';
     document.getElementById('i-catcosto').value='';
+    document.getElementById('i-catcosto').dataset.auto='';
   } else if (tipo==='otros') {
     document.getElementById('o-cat').value='';
     document.getElementById('o-desc').value='';
